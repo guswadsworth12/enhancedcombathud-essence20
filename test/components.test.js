@@ -88,7 +88,7 @@ test("initiative refuses non-owner calls", async () => {
 
 test("Morph delegates to the native owned actor helper", async () => {
   let calls = 0;
-  let rebinds = 0;
+  const renders = [];
   let updateActor = null;
   globalThis.Hooks = {
     on(name, callback) {
@@ -102,12 +102,11 @@ test("Morph delegates to the native owned actor helper", async () => {
     }
   };
   const target = { id: "token" };
+  // Argon Core 5.0.2+ ignores bind() for the actor it already shows.
   globalThis.ui.ARGON = {
     _target: target,
-    async bind(boundTarget) {
-      assert.equal(boundTarget, target);
-      rebinds += 1;
-    }
+    async bind() { assert.fail("Morph must not rely on re-binding the same actor"); },
+    async render(force) { renders.push(force); }
   };
   const actor = {
     uuid: "Actor.test",
@@ -117,11 +116,11 @@ test("Morph delegates to the native owned actor helper", async () => {
   };
   const toggled = toggleMorph(actor);
   assert.equal(calls, 1);
-  assert.equal(rebinds, 0);
+  assert.deepEqual(renders, []);
   actor.system.isMorphed = true;
   updateActor(actor);
   await toggled;
-  assert.equal(rebinds, 1);
+  assert.deepEqual(renders, [true]);
   delete globalThis.ui.ARGON;
   delete globalThis.Hooks;
 });

@@ -1,6 +1,7 @@
 # Live Foundry acceptance matrix
 
-Target: Foundry 14.368, Essence20 6.0.3-beta, Argon Core 5.0.1.
+Target: Foundry 14.368, Essence20 6.0.3-beta, Argon Core 5.1.0. Observations
+from dev.23 and earlier were made on Argon Core 5.0.1.
 
 | Workflow | Live observation | Next check |
 | --- | --- | --- |
@@ -12,7 +13,8 @@ Target: Foundry 14.368, Essence20 6.0.3-beta, Argon Core 5.0.1.
 | Skill and weapon rolls | Pending disposable actor | Compare chat result with actor sheet |
 | Initiative and combat turn actions | Pending disposable actor and combat | Check costs, disabled states and refunds |
 | Power activation and daily uses | Pending disposable actor | Compare resource changes with actor sheet |
-| Morph and return | Pending disposable actor with Morph | Check token, portrait and action refresh |
+| Morph and return | Pending disposable actor with Morph | Check token, portrait and action refresh on Argon Core 5.1.0 |
+| Conditions drawer tab (Argon Core 5.1) | Pending: dev.25 not yet loaded in Foundry | Toggle a condition by mouse and keyboard; compare with the token HUD; check both themes |
 | GM switching and player permissions | Pending separate role check | Test token ownership boundaries |
 
 Do not run resource-spending checks on campaign actors. Record the exact test actor and scene when one is supplied.

@@ -37,6 +37,10 @@ repository's license.
 In the skill drawer, Flags uses ★ for specialization, E for Edge, and S for
 Snag.
 
+Argon Core 5.1 adds a **Conditions** tab to the drawer and its own world
+settings to turn that tab, or the portrait's Roll Initiative button, off. The
+adapter keeps its own Initiative button either way.
+
 See [the implementation plan](docs/IMPLEMENTATION_PLAN.md) and
 [the Phase 0 spike](docs/PHASE_0_SPIKE.md). Development and release procedures
 are in [the development guide](docs/DEVELOPMENT.md).
@@ -45,7 +49,7 @@ are in [the development guide](docs/DEVELOPMENT.md).
 
 - Foundry VTT 14.368
 - Essence20 6.0.3-beta
-- Argon Combat HUD Core 5.0.1
+- Argon Combat HUD Core 5.1.0 (5.0.x still loads)
 
 This repository is public. Development releases are experimental and may not
 be suitable for active campaign sessions.

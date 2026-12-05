@@ -373,3 +373,99 @@ test("utility accordion groups information-only Items and uses native info rolls
   assert.equal(button.hasTooltip, true);
   assert.deepEqual(dataset, { rollType: "info" });
 });
+
+function fakeElement({ text = "", attributes = {}, dataset = {} } = {}) {
+  const attrs = new Map(Object.entries(attributes));
+  const listeners = [];
+  return {
+    dataset, textContent: text, tabIndex: -1, clicks: 0,
+    getAttribute: (name) => attrs.get(name) ?? null,
+    setAttribute: (name, value) => attrs.set(name, String(value)),
+    addEventListener: (type, listener) => listeners.push([type, listener]),
+    click() { this.clicks += 1; },
+    press(key = "Enter") {
+      for (const [type, listener] of listeners) {
+        if (type === "keydown") listener({ key, preventDefault() {}, stopPropagation() {} });
+      }
+    }
+  };
+}
+
+// Mirrors the drawer contract Argon Core 5.1 added: a Conditions tab built by
+// Core, toggled through changeCondition().
+function fakeCore51() {
+  const core = fakeCore();
+  core.conditionButton = {
+    label: "Prone", active: false, element: fakeElement(), toggles: [],
+    async activateListeners() {},
+    toggle(event, delta) { this.toggles.push(delta); }
+  };
+  core.changed = [];
+  core.ARGON.DRAWER.DrawerPanel = class {
+    async activateListeners() {}
+    get conditionsPanel() {
+      return { title: "Conditions", icon: "fa-solid fa-bolt", categories: [{
+        buttons: [core.conditionButton]
+      }] };
+    }
+    async changeCondition(status, delta) { core.changed.push([status.id, delta]); }
+  };
+  return core;
+}
+
+test("drawer tabs keep Argon Core 5.1's label on icon-only tabs", async () => {
+  const components = registerEssence20Hud(fakeCore51());
+  const drawer = new components.Essence20DrawerPanel();
+  const skills = fakeElement({ text: " Essences and Skills " });
+  const conditions = fakeElement({
+    attributes: { "aria-label": "Conditions" }, dataset: { tooltip: "Conditions" }
+  });
+
+  await drawer.activateListeners({ querySelectorAll: () => [skills, conditions] });
+
+  assert.equal(skills.getAttribute("aria-label"), "Essences and Skills");
+  assert.equal(skills.title, "Essences and Skills");
+  assert.equal(conditions.getAttribute("aria-label"), "Conditions");
+  assert.equal(conditions.title, undefined);
+  conditions.press(" ");
+  assert.equal(conditions.clicks, 1);
+});
+
+test("Argon Core 5.1 condition toggles gain keyboard use and a pressed state", async () => {
+  const core = fakeCore51();
+  const components = registerEssence20Hud(core);
+  const drawer = new components.Essence20DrawerPanel();
+  const [button] = drawer.conditionsPanel.categories[0].buttons;
+
+  assert.equal(button, core.conditionButton);
+  await button.activateListeners(button.element);
+  assert.equal(button.element.getAttribute("aria-pressed"), "false");
+  assert.equal(button.element.getAttribute("aria-label"), "Prone");
+  assert.equal(button.element.tabIndex, 0);
+
+  button.active = true;
+  await button.activateListeners(button.element);
+  await button.activateListeners(button.element);
+  button.element.press();
+
+  assert.equal(button.element.getAttribute("aria-pressed"), "true");
+  assert.deepEqual(button.toggles, [1]);
+});
+
+test("conditions are only changed for an owned actor", async () => {
+  globalThis.game = { i18n: { localize: (key) => key } };
+  let warning = null;
+  globalThis.ui = { notifications: { warn: (message) => { warning = message; } } };
+  const core = fakeCore51();
+  const components = registerEssence20Hud(core);
+  const drawer = new components.Essence20DrawerPanel();
+
+  drawer.actor = { isOwner: false, toggleStatusEffect() {} };
+  await drawer.changeCondition({ id: "prone" }, 1);
+  assert.deepEqual(core.changed, []);
+  assert.equal(warning, "ECHESSENCE20.Errors.NotOwner");
+
+  drawer.actor = { isOwner: true, toggleStatusEffect() {} };
+  await drawer.changeCondition({ id: "prone" }, 1);
+  assert.deepEqual(core.changed, [["prone", 1]]);
+});

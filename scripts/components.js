@@ -41,17 +41,36 @@ function reportDiagnostics(actorId, diagnostics) {
   }
 }
 
+const KEYBOARD_ACTIONS = new WeakMap();
+
+// Argon re-renders a component into the same element, so a control keeps one
+// key listener and only its current action is replaced.
 function keyboardAction(element, label, activate) {
   element.tabIndex = 0;
   element.setAttribute("role", "button");
   element.setAttribute("aria-label", label);
-  element.title = label;
+  if (!element.dataset?.tooltip) element.title = label;
+  const bound = KEYBOARD_ACTIONS.has(element);
+  KEYBOARD_ACTIONS.set(element, activate);
+  if (bound) return;
   element.addEventListener("keydown", (event) => {
     if (event.key !== "Enter" && event.key !== " ") return;
     event.preventDefault();
     event.stopPropagation();
-    activate(event);
+    KEYBOARD_ACTIONS.get(element)?.(event);
   });
+}
+
+// Argon Core 5.1 builds its own condition toggles; this adds keyboard use and
+// the pressed state without replacing them.
+function keyboardToggle(button) {
+  const activateListeners = button.activateListeners.bind(button);
+  button.activateListeners = async (element) => {
+    await activateListeners(element);
+    keyboardAction(button.element, button.label, (event) => button.toggle(event, 1));
+    button.element.setAttribute("aria-pressed", String(Boolean(button.active)));
+  };
+  return button;
 }
 
 function escapeHtml(value) {
@@ -139,9 +158,10 @@ export async function toggleMorph(actor) {
   try {
     const result = actor.morph();
     await update.promise;
+    // Argon Core 5.0.2+ ignores bind() for the actor it already shows, so the
+    // Morph controls and weapon list need a direct re-render.
     const hud = globalThis.ui?.ARGON;
-    if (hud?._target && typeof hud.bind === "function") await hud.bind(hud._target);
-    else await hud?.render?.(true);
+    if (hud?._target) await hud.render?.(true);
     return result;
   } catch (error) {
     update.cancel();
@@ -656,8 +676,26 @@ export function createComponents(ARGON) {
     async activateListeners(element) {
       await super.activateListeners(element);
       for (const heading of element.querySelectorAll(".ability-toggle .ability-title")) {
-        keyboardAction(heading, heading.textContent.trim(), () => heading.click());
+        // Argon Core 5.1 adds icon-only tabs, which carry their name as a label.
+        const label = heading.getAttribute("aria-label") || heading.textContent.trim();
+        keyboardAction(heading, label, () => heading.click());
       }
+    }
+
+    get conditionsPanel() {
+      const panel = super.conditionsPanel;
+      for (const category of panel?.categories ?? []) {
+        for (const button of category.buttons ?? []) keyboardToggle(button);
+      }
+      return panel;
+    }
+
+    async changeCondition(status, delta) {
+      if (!this.actor?.isOwner || typeof this.actor.toggleStatusEffect !== "function") {
+        ui.notifications.warn(game.i18n.localize("ECHESSENCE20.Errors.NotOwner"));
+        return;
+      }
+      return super.changeCondition(status, delta);
     }
 
     get categories() {

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0-dev.25
+
+- Support Argon Core 5.1.0: Morph and Return now redraw the HUD, which Core 5.0.2 and later no longer do when the same actor is re-bound.
+- Keep the name of Argon Core 5.1's icon-only Conditions drawer tab for keyboard and screen-reader use, and make its condition rows keyboard toggles that report their state.
+- Check actor ownership before the Conditions tab changes a condition.
+- Stop keyboard activation firing once per earlier redraw of a HUD button.
+
 ## 0.1.0-dev.23
 
 - Read Power daily-use limits from the beta system, including modified limits.
