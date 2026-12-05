@@ -6,6 +6,7 @@
 - Keep the name of Argon Core 5.1's icon-only Conditions drawer tab for keyboard and screen-reader use, and make its condition rows keyboard toggles that report their state.
 - Check actor ownership before the Conditions tab changes a condition.
 - Stop keyboard activation firing once per earlier redraw of a HUD button.
+- Publish releases from a version tag, behind one fixed manifest URL, so Foundry's Update button finds new versions.
 
 ## 0.1.0-dev.23
 

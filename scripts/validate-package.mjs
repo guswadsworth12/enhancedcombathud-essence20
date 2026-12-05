@@ -28,11 +28,14 @@ if (manifest.version !== packageData.version) {
   throw new Error("module.json and package.json versions must match");
 }
 
-for (const field of ["manifest", "download"]) {
-  if (!URL.canParse(manifest[field])) throw new Error(`${field} must be an absolute URL`);
-  if (!manifest[field].includes(`/v${manifest.version}/`)) {
-    throw new Error(`${field} must target the current version tag`);
-  }
+// Foundry checks `manifest` for updates, so it must always resolve to the
+// newest release; `download` is that one version's package.
+const releases = `${manifest.url}/releases`;
+if (manifest.manifest !== `${releases}/latest/download/module.json`) {
+  throw new Error("manifest must be the latest-release module.json URL");
+}
+if (manifest.download !== `${releases}/download/v${manifest.version}/module.zip`) {
+  throw new Error("download must be module.zip under the current version tag");
 }
 
 console.log(`Validated ${manifest.id} ${manifest.version}`);

@@ -6,7 +6,10 @@
   "scripts": {
     "test": "node --test",
     "validate": "node scripts/validate-package.mjs",
-    "check": "npm run test && npm run validate"
+    "check": "npm run test && npm run validate",
+    "preversion": "npm run check",
+    "version": "node scripts/sync-version.mjs && git add module.json",
+    "release": "npm version prerelease -m \"Release v%s\" && git push --follow-tags"
   },
   "engines": {
     "node": ">=20"

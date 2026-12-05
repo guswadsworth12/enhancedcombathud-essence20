@@ -33,21 +33,39 @@ ln -s /absolute/path/to/enhancedcombathud-essence20 \
 Never replace an existing module directory with that command. Remove only the
 specific symlink when the development install is no longer needed.
 
-## Release package
+## Releasing
 
-1. Update matching versions in `module.json` and `package.json`.
-2. Point `manifest` and `download` at the same version tag.
-3. Run `npm run check` on the exact commit to release.
-4. Build from tracked files only:
+Foundry reads one fixed manifest URL to find updates:
+
+```text
+https://github.com/guswadsworth12/enhancedcombathud-essence20/releases/latest/download/module.json
+```
+
+Install the module from that URL once. After that, Foundry's **Update** button
+picks up every new release.
+
+To publish a change:
+
+1. Add a `## VERSION` entry to `CHANGELOG.md` for the next version and commit
+   your work.
+2. Run the release command from a clean worktree on the branch to release:
 
    ```bash
-   git archive --format=zip \
-     --output=enhancedcombathud-essence20-VERSION.zip HEAD
+   npm run release
    ```
 
-5. Inspect and test the ZIP, calculate its SHA-256, then publish both
-   `module.json` and the ZIP as release assets.
-6. Fetch the public manifest and ZIP URLs anonymously before announcing them.
+   It runs `npm run check`, raises the version in `package.json` and
+   `module.json` (`0.1.0-dev.25` becomes `0.1.0-dev.26`), commits that as
+   `Release vVERSION`, tags it, and pushes the branch and tag.
+3. The pushed tag starts the **Release** workflow
+   (`.github/workflows/release.yml`). It repeats the checks, builds
+   `module.zip` from the tracked files, and publishes `module.json` and
+   `module.zip` as the latest GitHub release, with the changelog entry as the
+   notes.
 
-Development releases are prereleases. Back up the world and retain the prior
-ZIP before every live-world update.
+For a version other than the next development number, run
+`npm version 0.2.0 -m "Release v%s"` and then `git push --follow-tags`.
+
+Back up the world before every live-world update. Earlier releases stay on the
+[releases page](https://github.com/guswadsworth12/enhancedcombathud-essence20/releases) for
+rollback.

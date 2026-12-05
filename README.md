@@ -45,6 +45,18 @@ See [the implementation plan](docs/IMPLEMENTATION_PLAN.md) and
 [the Phase 0 spike](docs/PHASE_0_SPIKE.md). Development and release procedures
 are in [the development guide](docs/DEVELOPMENT.md).
 
+## Install and update
+
+In Foundry's **Install Module** dialog, paste this manifest URL:
+
+```text
+https://github.com/guswadsworth12/enhancedcombathud-essence20/releases/latest/download/module.json
+```
+
+It always points at the newest release, so Foundry's **Update** button finds
+later versions. Copies installed from an earlier version-specific link need to
+be reinstalled once from this URL.
+
 ## Target compatibility
 
 - Foundry VTT 14.368
