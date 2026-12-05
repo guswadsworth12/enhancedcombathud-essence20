@@ -4,12 +4,14 @@ import {
   activatePower,
   buildUtilityTooltipData,
   buildSkillRollDataset,
+  findMissingSystemHelpers,
   formatSkillRank,
   formatSkillStatus,
   movementSpaces,
   rollInitiative,
   runNamedHudAction,
   showUtilityInfo,
+  SYSTEM_HELPERS,
   toggleMorph
 } from "../scripts/components.js";
 import { rangerFixture } from "./fixtures/actors.js";
@@ -262,4 +264,30 @@ test("utility information refuses non-owner calls", async () => {
 
   assert.equal(rolls, 0);
   assert.equal(warning, "ECHESSENCE20.Errors.NotOwner");
+});
+
+test("startup check passes when Essence20 provides every helper the HUD calls", async () => {
+  const imported = [];
+  const missing = await findMissingSystemHelpers(async (path) => {
+    imported.push(path);
+    return Object.fromEntries(SYSTEM_HELPERS[path].map((name) => [name, () => {}]));
+  });
+
+  assert.deepEqual(missing, []);
+  assert.equal(imported.length, 6);
+  assert.ok(imported.every((path) => path.startsWith("/systems/essence20/module/")));
+});
+
+test("startup check names a moved file and a removed function", async () => {
+  const missing = await findMissingSystemHelpers(async (path) => {
+    if (path.endsWith("/named-actions.mjs")) throw new Error("404");
+    const helpers = Object.fromEntries(SYSTEM_HELPERS[path].map((name) => [name, () => {}]));
+    delete helpers.refund;
+    return helpers;
+  });
+
+  assert.deepEqual(missing, [
+    "mechanics/actions/action-economy.mjs: refund",
+    "mechanics/actions/named-actions.mjs"
+  ]);
 });

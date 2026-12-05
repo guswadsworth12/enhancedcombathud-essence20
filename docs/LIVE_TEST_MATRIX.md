@@ -1,7 +1,8 @@
 # Live Foundry acceptance matrix
 
-Target: Foundry 14.368, Essence20 6.0.3-beta, Argon Core 5.1.0. Observations
-from dev.23 and earlier were made on Argon Core 5.0.1.
+Target: Foundry 14.368, Essence20 6.0.7, Argon Core 5.1.0. Observations from
+dev.23 and earlier were made on Essence20 6.0.3-beta and Argon Core 5.0.1, so
+every row needs a repeat on the current target.
 
 | Workflow | Live observation | Next check |
 | --- | --- | --- |

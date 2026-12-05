@@ -9,9 +9,9 @@ import {
 const supported = {
   foundryVersion: "14.368",
   systemId: "essence20",
-  systemVersion: "6.0.3-beta",
+  systemVersion: "6.0.7",
   argonActive: true,
-  argonVersion: "5.0.1"
+  argonVersion: "5.1.0"
 };
 
 test("compares semantic version cores", () => {
@@ -30,10 +30,15 @@ test("returns actionable issue keys for unsupported dependencies", () => {
     evaluateCompatibility({
       ...supported,
       foundryVersion: "15.0.0",
-      systemVersion: "6.0.4",
+      systemVersion: "6.0.3-beta",
       argonVersion: "6.0.0"
     }).map(({ key }) => key),
     ["FoundryVersion", "SystemVersion", "ArgonVersion"]
+  );
+  assert.deepEqual(evaluateCompatibility({ ...supported, systemVersion: "6.0.8" }), []);
+  assert.deepEqual(
+    evaluateCompatibility({ ...supported, systemVersion: "7.0.0" }).map(({ key }) => key),
+    ["SystemVersion"]
   );
 
   assert.deepEqual(
@@ -45,8 +50,8 @@ test("returns actionable issue keys for unsupported dependencies", () => {
 test("reads dependency state from the Foundry game object", () => {
   const game = {
     version: "14.368",
-    system: { id: "essence20", version: "6.0.3-beta" },
-    modules: new Map([["enhancedcombathud", { active: true, version: "5.0.1" }]])
+    system: { id: "essence20", version: "6.0.7" },
+    modules: new Map([["enhancedcombathud", { active: true, version: "5.1.0" }]])
   };
   assert.deepEqual(inspectGameCompatibility(game), []);
 });

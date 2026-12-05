@@ -1,6 +1,6 @@
 # Argon - Combat HUD (ESSENCE20)
 
-Foundry VTT 14 system adapter for Argon Combat HUD Core 5.x and Essence20 6.0.3-beta.
+Foundry VTT 14 system adapter for Argon Combat HUD Core 5.x and Essence20 6.0.7.
 
 The module exposes native Essence20 combat actions through Argon's bottom-screen HUD with a full occult visual theme by default. It delegates rolls and state changes to Essence20 rather than reimplementing system rules.
 
@@ -24,8 +24,9 @@ The dev.24 preview adds prepared action budgets, native turn-action controls,
 keyboard access for HUD buttons, Power availability and daily-use display,
 and an original occult theme. Live testing covers HUD rendering, Power lists,
 action labels, and appearance settings. The full 1.0 acceptance matrix remains
-in development. This version targets the 6.0.3 beta and needs action checks
-on a disposable actor.
+in development. This version targets Essence20 6.0.7 and needs action checks
+on a disposable actor. The HUD calls Essence20 internals that are not a public
+API; at startup it reports any it cannot find after a system update.
 
 The occult theme is the default. Client settings provide a plain theme,
 comfortable/compact spacing, panel opacity, glow, high contrast, reduced
@@ -60,7 +61,7 @@ be reinstalled once from this URL.
 ## Target compatibility
 
 - Foundry VTT 14.368
-- Essence20 6.0.3-beta
+- Essence20 6.0.7 (later 6.x releases load; earlier betas do not)
 - Argon Combat HUD Core 5.1.0 (5.0.x still loads)
 
 This repository is public. Development releases are experimental and may not

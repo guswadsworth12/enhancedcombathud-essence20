@@ -4,7 +4,7 @@
 
 - Node.js 20 or newer
 - Foundry VTT 14
-- Essence20 6.0.3-beta
+- Essence20 6.0.7
 - Argon - Combat HUD (CORE) 5.x
 
 ## Local checks

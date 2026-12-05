@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0-dev.26
+
+- Support Essence20 6.0.7, which Foundry refused to enable the module on. The system moved the Power, daily-use, item-use, action-economy and named-action helpers; the HUD now loads them from their new locations.
+- Require Essence20 6.0.7 or later 6.x instead of exactly 6.0.3-beta, so a system update no longer disables the module in Foundry.
+- Report at startup, by name, any Essence20 internal the HUD relies on that a system update has moved or removed.
+
 ## 0.1.0-dev.25
 
 - Support Argon Core 5.1.0: Morph and Return now redraw the HUD, which Core 5.0.2 and later no longer do when the same actor is re-bound.

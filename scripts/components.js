@@ -9,12 +9,43 @@ const STAT_COLORS = Object.freeze({
   social: "#a78ac7"
 });
 const REPORTED_DIAGNOSTICS = new Set();
-const POWER_HANDLER_PATH = "/systems/essence20/module/sheet-handlers/power-handler.mjs";
-const POWER_USE_PATH = "/systems/essence20/module/helpers/power-use.mjs";
-const POWER_DAILY_USES_PATH = "/systems/essence20/module/helpers/nanomite-uses.mjs";
-const ITEM_USE_PATH = "/systems/essence20/module/helpers/banked-buffs.mjs";
-const ACTION_ECONOMY_PATH = "/systems/essence20/module/helpers/action-economy.mjs";
-const NAMED_ACTIONS_PATH = "/systems/essence20/module/helpers/named-actions.mjs";
+// Essence20 6.0.7 layout. Earlier 6.0 betas kept most of these under
+// module/helpers/.
+const SYSTEM_MODULE_ROOT = "/systems/essence20/module";
+const POWER_HANDLER_PATH = `${SYSTEM_MODULE_ROOT}/sheet-handlers/power-handler.mjs`;
+const POWER_USE_PATH = `${SYSTEM_MODULE_ROOT}/mechanics/characters/power-use.mjs`;
+const POWER_DAILY_USES_PATH = `${SYSTEM_MODULE_ROOT}/mechanics/resources/nanomite-uses.mjs`;
+const ITEM_USE_PATH = `${SYSTEM_MODULE_ROOT}/mechanics/resources/banked-buffs.mjs`;
+const ACTION_ECONOMY_PATH = `${SYSTEM_MODULE_ROOT}/mechanics/actions/action-economy.mjs`;
+const NAMED_ACTIONS_PATH = `${SYSTEM_MODULE_ROOT}/mechanics/actions/named-actions.mjs`;
+
+// Every Essence20 internal the HUD calls. These are not a public API and the
+// system has moved them between releases, so they are checked once at startup.
+export const SYSTEM_HELPERS = Object.freeze({
+  [POWER_HANDLER_PATH]: ["powerCost"],
+  [POWER_USE_PATH]: ["canUsePower"],
+  [POWER_DAILY_USES_PATH]: ["tracksDailyUses", "getDailyUsesLeft", "getDailyUsesMax"],
+  [ITEM_USE_PATH]: ["hasItemUse", "canUsePerk", "onPerkUse"],
+  [ACTION_ECONOMY_PATH]: [
+    "getActionsTabContext", "isAiming", "getNamedActionType", "spend", "refund"
+  ],
+  [NAMED_ACTIONS_PATH]: ["runNamedAction"]
+});
+
+export async function findMissingSystemHelpers(importer = (path) => import(path)) {
+  const missing = await Promise.all(Object.entries(SYSTEM_HELPERS).map(async ([path, names]) => {
+    const file = path.slice(SYSTEM_MODULE_ROOT.length + 1);
+    let helpers;
+    try {
+      helpers = await importer(path);
+    } catch {
+      return [file];
+    }
+    return names.filter((name) => typeof helpers?.[name] !== "function")
+      .map((name) => `${file}: ${name}`);
+  }));
+  return missing.flat();
+}
 const POWER_ACTION_TYPES = Object.freeze([
   "free", "fullAction", "move", "standard", "standardAndMove",
   "wholeTurn", "tenMinutes", "oneHour"
